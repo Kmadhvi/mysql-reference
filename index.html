@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MySQL Complete Reference Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Sora:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b0e1a;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --border: #1e2d45;
+    --accent: #00d4ff;
+    --accent2: #7c3aed;
+    --accent3: #10b981;
+    --accent4: #f59e0b;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --code-bg: #0d1117;
+    --keyword: #ff79c6;
+    --function: #50fa7b;
+    --string: #f1fa8c;
+    --comment: #6272a4;
+    --number: #bd93f9;
+    --table-kw: #8be9fd;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Sora', sans-serif;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  /* HERO */
+  .hero {
+    background: linear-gradient(135deg, #0b0e1a 0%, #111827 40%, #0d1f3c 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 56px 40px 48px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -80px; right: -80px;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(0,212,255,0.08) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -60px; left: 20%;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(124,58,237,0.06) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  .hero-inner { max-width: 960px; margin: 0 auto; position: relative; z-index: 1; }
+  .hero-tag {
+    display: inline-block;
+    background: rgba(0,212,255,0.1);
+    border: 1px solid rgba(0,212,255,0.3);
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+  }
+  .hero h1 {
+    font-size: clamp(32px, 5vw, 52px);
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 16px;
+    background: linear-gradient(135deg, #e2e8f0 30%, #00d4ff 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero p { color: var(--muted); font-size: 16px; max-width: 560px; }
+
+  /* TOC */
+  .toc-wrap {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 40px;
+  }
+  .toc-inner {
+    max-width: 960px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 20px 0;
+  }
+  .toc-pill {
+    display: inline-block;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    padding: 5px 12px;
+    border-radius: 6px;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+  .toc-pill:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* MAIN */
+  .main { max-width: 960px; margin: 0 auto; padding: 0 40px 80px; }
+
+  /* SECTION */
+  .section {
+    margin-top: 56px;
+    border-left: 3px solid var(--border);
+    padding-left: 28px;
+    transition: border-color 0.3s;
+  }
+  .section:hover { border-color: var(--accent); }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 12px;
+  }
+  .section-num {
+    width: 34px; height: 34px;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    color: #fff;
+    flex-shrink: 0;
+  }
+  .section h2 {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.3px;
+  }
+
+  .desc {
+    color: #94a3b8;
+    font-size: 14px;
+    margin-bottom: 20px;
+    max-width: 680px;
+    line-height: 1.8;
+  }
+
+  /* CARDS */
+  .cards { display: grid; gap: 16px; }
+  .cards.two { grid-template-columns: 1fr 1fr; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .card:hover { border-color: rgba(0,212,255,0.3); transform: translateY(-1px); }
+
+  .card-head {
+    padding: 12px 18px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .label-syntax { color: var(--accent); }
+  .label-example { color: var(--accent3); }
+  .label-output { color: var(--accent4); }
+  .label-note { color: #f472b6; }
+
+  .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .dot-blue { background: var(--accent); }
+  .dot-green { background: var(--accent3); }
+  .dot-yellow { background: var(--accent4); }
+  .dot-pink { background: #f472b6; }
+
+  /* CODE */
+  pre {
+    padding: 18px 20px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    line-height: 1.8;
+    overflow-x: auto;
+    background: var(--code-bg);
+  }
+  .card pre { background: transparent; }
+
+  /* Syntax highlighting via spans */
+  .kw { color: var(--keyword); font-weight: 600; }
+  .fn { color: var(--function); }
+  .str { color: var(--string); }
+  .cm { color: var(--comment); font-style: italic; }
+  .nm { color: var(--number); }
+  .tb { color: var(--table-kw); }
+  .op { color: #ff6e67; }
+
+  /* EXPLANATION BOX */
+  .explain {
+    background: rgba(0,212,255,0.04);
+    border: 1px solid rgba(0,212,255,0.12);
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin-top: 12px;
+  }
+  .explain-title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 8px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .explain p { font-size: 13.5px; color: #94a3b8; line-height: 1.75; }
+  .explain ul { padding-left: 18px; }
+  .explain ul li { font-size: 13.5px; color: #94a3b8; margin-bottom: 4px; }
+
+  /* INLINE CODE */
+  code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    background: rgba(0,212,255,0.08);
+    color: var(--accent);
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+
+  /* TABLE */
+  .table-wrap { overflow-x: auto; margin-top: 12px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  th {
+    background: var(--surface2);
+    color: var(--accent);
+    padding: 10px 16px;
+    text-align: left;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    border: 1px solid var(--border);
+  }
+  td {
+    padding: 9px 16px;
+    border: 1px solid var(--border);
+    color: #94a3b8;
+  }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+
+  /* DIVIDER */
+  .divider { height: 1px; background: var(--border); margin: 40px 0 0; }
+
+  /* FOOTER */
+  footer {
+    text-align: center;
+    padding: 32px 40px;
+    color: var(--muted);
+    font-size: 13px;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  @media (max-width: 640px) {
+    .hero, .main, .toc-wrap { padding-left: 20px; padding-right: 20px; }
+    .cards.two { grid-template-columns: 1fr; }
+    .section { padding-left: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-tag">MySQL Reference</div>
+    <h1>Complete SQL<br>Command Guide</h1>
+    <p>Every topic explained with syntax, a real example, and a plain-English description — from DDL to JOINs.</p>
+  </div>
+</header>
+
+<!-- TOC -->
+<nav class="toc-wrap">
+  <div class="toc-inner">
+    <a href="#s1" class="toc-pill">1 · Database Commands</a>
+    <a href="#s2" class="toc-pill">2 · Table Creation</a>
+    <a href="#s3" class="toc-pill">3 · INFORMATION_SCHEMA</a>
+    <a href="#s4" class="toc-pill">4 · Generated Column</a>
+    <a href="#s5" class="toc-pill">5 · CREATE AS SELECT</a>
+    <a href="#s6" class="toc-pill">6 · ENUM Type</a>
+    <a href="#s7" class="toc-pill">7 · Temp Table</a>
+    <a href="#s8" class="toc-pill">8 · ALTER TABLE</a>
+    <a href="#s9" class="toc-pill">9 · RENAME TABLE</a>
+    <a href="#s10" class="toc-pill">10 · LOCK TABLE</a>
+    <a href="#s11" class="toc-pill">11 · Constraints</a>
+    <a href="#s12" class="toc-pill">12 · DML</a>
+    <a href="#s13" class="toc-pill">13 · DUAL Table</a>
+    <a href="#s14" class="toc-pill">14 · NULL Functions</a>
+    <a href="#s15" class="toc-pill">15 · Type Casting</a>
+    <a href="#s16" class="toc-pill">16 · ORDER BY FIELD</a>
+    <a href="#s17" class="toc-pill">17 · Aggregate</a>
+    <a href="#s18" class="toc-pill">18 · Subqueries</a>
+    <a href="#s19" class="toc-pill">19 · Indexes</a>
+    <a href="#s20" class="toc-pill">20 · Views</a>
+    <a href="#s21" class="toc-pill">21 · JOINs</a>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- 1. DATABASE COMMANDS -->
+  <section class="section" id="s1">
+    <div class="section-header">
+      <div class="section-num">01</div>
+      <h2>Database Commands (DDL)</h2>
+    </div>
+    <p class="desc">DDL (Data Definition Language) commands define and manage the overall structure of databases. These commands operate at the database level — creating, switching, and inspecting databases.</p>
+    <div class="cards">
+      <div class="card">
+        <div class="card-head"><div class="dot dot-green"></div><span class="card-label label-example">Example</span></div>
+        <pre>
+<span class="cm">-- Show all existing databases</span>
+<span class="kw">SHOW</span> <span class="kw">DATABASES</span>;
+
+<span class="cm">-- Create a new database</span>
+<span class="kw">CREATE DATABASE</span> <span class="tb">Rise2026</span>;
+
+<span class="cm">-- See how the database was created</span>
+<span class="kw">SHOW</span> <span class="kw">CREATE DATABASE</span> <span class="tb">Rise2026</span>;
+
+<span class="cm">-- Switch to (use) the database</span>
+<span class="kw">USE</span> <span class="tb">Rise2026</span>;</pre>
+      </div>
+    </div>
+    <div class="explain">
+      <div class="explain-title">📖 Explanation</div>
+      <ul>
+        <li><code>SHOW DATABASES</code> — lists every database on the MySQL server.</li>
+        <li><code>CREATE DATABASE Rise2026</code> — creates a new empty database named <em>Rise2026</em>.</li>
+        <li><code>SHOW CREATE DATABASE</code> — displays the exact SQL statement used to create that database (useful for backups).</li>
+        <li><code>USE Rise2026</code> — tells MySQL: "all future queries refer to this database."</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 2. TABLE CREATION -->
+  <section class="section" id="s2">
+    <div class="section-header">
+      <div class="section-num">02</div>
+      <h2>Table Creation</h2>
+    </div>
+    <p class="desc">Tables are where data lives. <code>CREATE TABLE</code> defines the columns, data types, and constraints. Once created you can inspect the structure with <code>DESC</code> or <code>SHOW CREATE TABLE</code>.</p>
+    <div class="cards">
+      <div class="card">
+        <div class="card-head"><div class="dot dot-green"></div><span class="card-label label-example">Example</span></div>
+        <pre>
+<span class="cm">-- Create a students table</span>
+<span class="kw">CREATE TABLE</span> <span class="tb">students</span> (
+    id    <span class="fn">INT</span>         <span class="kw">PRIMARY KEY</span>,
+    name  <span class="fn">VARCHAR</span>(<span class="nm">50</span>),
+    grade <span class="fn">CHAR</span>(<span class="nm">1</span>)
+);
+
+<span class="cm">-- See column definitions</span>
+<span class="kw">DESC</span> <span class="tb">students</span>;
+
+<span class="cm">-- See exact CREATE statement</span>
+<span class="kw">SHOW CREATE TABLE</span> <span class="tb">students</span>;</pre>
+      </div>
+    </div>
+    <div class="explain">
+      <div class="explain-title">📖 Explanation</div>
+      <ul>
+        <li><code>INT</code> stores whole numbers; <code>VARCHAR(50)</code> stores up to 50 characters; <code>CHAR(1)</code> is exactly 1 character.</li>
+        <li><code>PRIMARY KEY</code> means each row gets a unique, non-null identifier.</li>
+        <li><code>DESC students</code> — quick snapshot: column name, type, nullability, key, default, extra.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 3. INFORMATION_SCHEMA -->
+  <section class="section" id="s3">
+    <div class="section-header">
+      <div class="section-num">03</div>
+      <h2>INFORMATION_SCHEMA Query</h2>
+    </div>
+    <p class="desc"><code>INFORMATION_SCHEMA</code> is a built-in virtual database that stores metadata about every table, column, index, and constraint across all databases on the server.</p>
+    <div class="cards">
+      <div class="card">
+        <div class="card-head"><div class="dot dot-green"></div><span class="card-label label-example">Example</span></div>
+        <pre>
+<span class="cm">-- Find all tables in HR database that have</span>
+<span class="cm">-- a column called DEPARTMENT_ID or NAME</span>
+<span class="kw">SELECT DISTINCT</span> table_name
+<span class="kw">FROM</span>   <span class="tb">INFORMATION_SCHEMA.COLUMNS</span>
+<span class="kw">WHERE</span>  COLUMN_NAME <span class="kw">IN</span> (<span class="str">'DEPARTMENT_ID'</span>, <span class="str">'NAME'</span>)
+<span class="kw">AND</span>    TABLE_SCHEMA <span class="op">=</span> <span class="str">'HR'</span>;</pre>
+      </div>
+    </div>
+    <div class="explain">
+      <div class="explain-title">📖 Explanation</div>
+      <p>Think of <code>INFORMATION_SCHEMA.COLUMNS</code> as a catalog. Every column of every table is a row here. By filtering on <code>COLUMN_NAME</code> and <code>TABLE_SCHEMA</code> (the database name) you can discover which tables share a specific column — very useful when exploring an unfamiliar database.</p>
+    </div>
+  </section>
+
+  <!-- 4. GENERATED COLUMN -->
+  <section class="section" id="s4">
+    <div class="section-header">
+      <div class="section-num">04</div>
+      <h2>Generated Column</h2>
+    </div>
+    <p class="desc">A Generated (Computed) Column stores a value that is automatically calculated from other columns. You never INSERT into it — MySQL does the math for you, every time.</p>
+    <div class="cards">
+      <div class="card">
+        <div class="card-head"><div class="dot dot-green"></div><span class="card-label label-example">Example</span></div>
+        <pre>
+<span class="cm">-- sidec is auto-calculated (Pythagorean theorem)</span>
+<span class="kw">CREATE TABLE</span> <span class="tb">TRIANGLE</span> (
+    sidea <span class="fn">DOUBLE</span>,
+    sideb <span class="fn">DOUBLE</span>,
+    sidec <span class="fn">DOUBLE</span> <span class="kw">AS</span> (<span class="fn">SQRT</span>(sidea<span class="op">*</span>sidea <span class="op">+</span> sideb<span class="op">*</span>sideb))
+);
+
+<span class="cm">-- Insert only sidea and sideb</span>
+<span class="kw">INSERT INTO</span> <span class="tb">TRIANGLE</span> (sidea, sideb)
+<span class="kw">VALUES</span> (<span class="nm">3</span>, <span class="nm">4</span>);
+
+<span class="cm">-- sidec automatically becomes 5.0</span>
+<span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> <span class="tb">TRIANGLE</span>;
+<span class="cm">-- Result: 3 | 4 | 5</span></pre>
+      </div>
+    </div>
+    <div class="explain">
+      <div class="explain-title">📖 Explanation</div>
+      <p>The keyword <code>AS (expression)</code> after the data type marks it as generated. MySQL recalculates it automatically. Use <code>STORED</code> to persist the value on disk, or <code>VIRTUAL</code> (default) to compute on the fly. Great for full-name columns, area calculations, age from birthdate, etc.</p>
+    </div>
+  </section>
+
+  <!-- 5. CREATE TABLE AS SELECT -->
+  <section class="section" id="s5">
+    <div class="section-header">
+      <div class="section-num">05</div>
+      <h2>CREATE TABLE Using SELECT</h2>
+    </div>
+    <p class="desc">You can create a new table and populate it in one shot by combining <code>CREATE TABLE ... AS SELECT</code>. This copies both the structure and the data from the source query.</p>
+    <div class="cards">
+      <div class="card">
+        <div class="card-head"><div class="dot dot-green"></div><span class="card-label label-example">Example</span></div>
+        <pre>
+<span class="cm">-- Copy the full students table into students_backup</span>
+<span class="kw">CREATE TABLE</span> <span class="tb">students_backup</span> <span class="kw">AS</span>
+<span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> <span class="tb">students</span>;
+
+<span class="cm">-- Or copy only specific columns/rows</span>
+<span class="kw">CREATE TABLE</span> <span class="tb">top_students</span> <span class="kw">AS</span>
+<span class="kw">SELECT</span> id, name <span class="kw">FROM</span> <span class="tb">students</span>
+<span class="kw">WHERE</span>  grade <span class="op">=</span> <span class="str">'A'</span>;</pre>
+      </div>
+    </div>
+    <div class="explain">
+      <div class="explain-title">📖 Explanation</div>
+      <p>This is the fastest way to create a snapshot/backup. Note: constraints (PRIMARY KEY, FOREIGN KEY) are <em>not</em> copied — only column names and data types. Indexes are also not transferred. It is perfect for creating staging or analysis tables quickly.</p>
+    </div>
+  </section>
+
+  <!-- 6. ENUM -->
+  <section class="section" id="s6">
+    <div class="section-header">
+      <div class="section-num">06</div>
+      <h2>ENUM Data Type</h2>
+    </div>
+    <p class="desc">ENUM restricts a column to a predefined list of string values. MySQL stores them as integers internally, making them memory-efficient and fast to compare.</p>
+    <div class="cards">
+      <div class="card">
+        <div class="card-head"><div class="dot dot-green"></div><span class="card-label label-example">Example</span></div>
+        <pre>
+<span class="kw">CREATE TABLE</span> <span class="tb">books</span> (
+    title     <span class="fn">VARCHAR</span>(<span class="nm">100</span>),
+    book_lang <span class="fn">ENUM</span>(<span class="str">'English'</span>, <span class="str">'Hindi'</span>, <span class="str">'Gujarati'</span>)
+);
+
+<span class="cm">-- Valid insert</span>
+<span class="kw">INSERT INTO</span> <span class="tb">books</span> <span class="kw">VALUES</span> (<span class="str">'SQL Basics'</span>, <span class="str">'English'</span>);
+
+<span class="cm">-- This will fail — 'French' is not in the list</span>
+<span class="kw">INSERT INTO</span> <span class="tb">books</span> <span class="kw">VALUES</span> (<span class="str">'Bonjour'</span>, <span class="str">'French'</span>); <span class="cm">-- ERROR</span></pre>
+      </div>
+    </div>
+    <div class="explain">
+      <div class="explain-title">📖 Explanation</div>
+      <p>ENUM acts like a dropdown list. Only the listed values are accepted. It is ideal for status columns (<em>active / inactive</em>), gender, days of week, etc. Adding new values requires an <code>ALTER TABLE</code>. Internally MySQL stores the index (1, 2, 3) not the string, saving storage.</p>
+    </div>
+  </section>
+
+  <!-- 7. TEMPORARY TABLE -->
+  <section class="section" id="s7">
+    <div class="section-header">
+      <div class="section-num">07</div>
+      <h2>Temporary Table</h2>
+    </div>
+    <p class="desc">A TEMPORARY table exists only for the duration of your current session. When you disconnect (or the session ends), MySQL automatically drops it. Other users cannot see it.</p>
+    <div class="cards">
+      <div class="card">
+        <div class="card-head"><div class="dot dot-green"></div><span class="card-label label-example">Example</span></div>
+        <pre>
+<span class="cm">-- Create a temp table for this session only</span>
+<span class="kw">CREATE TEMPORARY TABLE</span> <span class="tb">session_cart</span> (
+    product_id  <span class="fn">INT</span>          <span class="kw">PRIMARY KEY</span>,
+    qty         <span class="fn">INT</span>,
+    unit_price  <span class="fn">DECIMAL</span>(<span class="nm">8</span>,<span class="nm">2</span>)
+);
+
+<span class="kw">INSERT INTO</span> <span class="tb">session_cart</span>
+<span class="kw">VALUES</span> (<span class="nm">101</span>, <span class="nm">2</span>, <span class="nm">499.00</span>);
+
+<span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> <span class="tb">session_cart</span>;
+<span class="cm">-- Disappears when session ends</span></pre>
+      </div>
+    </div>
+    <div class="explain">
+      <div class="explain-title">📖 Explanation</div>
+      <p>Temporary tables are perfect for holding intermediate results in complex stored procedures or multi-step reports. They do not appear in <code>SHOW TABLES</code> and are private to your connection. You can also manually drop them with <code>DROP TEMPORARY TABLE</code>.</p>
+    </div>
+  </section>
+
+  <!-- 8. ALTER TABLE -->
+  <section class="section" id="s8">
+    <div class="section-header">
+      <div class="section-num">08</div>
+      <h2>ALTER TABLE Operations</h2>
+    </div>
+    <p class="desc"><code>ALTER TABLE</code> modifies an existing table's structure — adding, removing, or changing columns and constraints without recreating the table.</p>
+    <div class="cards">
+      <div class="card">
+        <div class="card-head"><div class="dot dot-green"></div><span class="card-label label-example">Example</span></div>
+        <pre>
+<span class="cm">-- Add a new column at the end</span>
+<span class="kw">ALTER TABLE</span> <span class="tb">students</span>
+<span class="kw">ADD</span> email <span class="fn">VARCHAR</span>(<span class="nm">100</span>);
+
+<span class="cm">-- Add a column after a specific column</span>
+<span class="kw">ALTER TABLE</span> <span class="tb">students</span>
+<span class="kw">ADD</span> phone <span class="fn">VARCHAR</span>(<span class="nm">15</span>) <span class="kw">AFTER</span> name;
+
+<span class="cm">-- Add column at the very beginning</span>
+<span class="kw">ALTER TABLE</span> <span class="tb">students</span>
+<span class="kw">ADD</span> roll_no <span class="fn">INT</span> <span class="kw">FIRST</span>;
+
+<span class="cm">-- Change column size</span>
+<span class="kw">ALTER TABLE</span> <span class="tb">students</span>
+<span class="kw">MODIFY</span> email <span class="fn">VARCHAR</span>(<span class="nm">200</span>);
+
+<span class="cm">-- Drop a column</span>
+<span class="kw">ALTER TABLE</span> <span class="tb">students</span>
+<span class="kw">DROP COLUMN</span> phone;</pre>
+      </div>
+    </div>
+    <div class="explain">
+      <div class="explain-title">📖 Explanation</div>
+      <ul>
+        <li><code>ADD col type</code> — appends a new column.</li>
+        <li><code>ADD col type AFTER x</code> — inserts column right after column x.</li>
+        <li><code>ADD col type FIRST</code> — makes it the first column.</li>
+        <li><code>MODIFY col newtype</code> — changes data type or size (use <code>CHANGE</code> to also rename).</li>
+        <li><code>DROP COLUMN</code> — permanently removes the column and all its data!</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 9. RENAME TABLE -->
+  <section class="section" id="s9">
+    <div class="section-header">
+      <div class="section-num">09</div>
+      <h2>RENAME TABLE</h2>
+    </div>
+    <p class="desc"><code>RENAME TABLE</code> renames one or more tables atomically. It can even move a table from one database to another in the same command.</p>
+    <div class="cards">
+      <div class="card">
+        <div class="card-head"><div class="dot dot-green"></div><span class="card-label label-example">Example</span></div>
+        <pre>
+<span class="cm">-- Simple rename</span>
+<span class="kw">RENAME TABLE</span> <span class="tb">students</span> <span class="kw">TO</span> <span class="tb">learners</span>;
+
+<span class="cm">-- Rename multiple tables at once (atomic)</span>
+<span class="kw">RENAME TABLE</span>
+    <span class="tb">orders_old</span>  <span class="kw">TO</span> <span class="tb">orders_2024</span>,
+    <span class="tb">returns_old</span> <span class="kw">TO</span> <span class="tb">returns_2024</span>;
+
+<span class="cm">-- Move table to another database</span>
+<span class="kw">RENAME TABLE</span>
+    <span class="tb">rise2026.learners</span> <span class="kw">TO</span> <span class="tb">batch2025.learners</span>;</pre>
+      </div>
+    </div>
+    <div class="explain">
+      <div class="explain-title">📖 Explanation</div>
+      <p>Renaming multiple tables in one statement is <strong>atomic</strong> — either all succeed or none do, preventing partial changes. Moving to another database uses <code>db_name.table_name</code> syntax. Views, stored procedures, and foreign keys that reference the old name will break, so update them too.</p>
+    </div>
+  </section>
+
+  <!-- 10. LOCK TABLE -->
+  <section class="section" id="s10">
+    <div class="section-header">
+      <div class="section-num">10</div>
+      <h2>LOCK TABLE</h2>
+    </div>
+    <p class="desc">Table locking controls concurrent access. A WRITE lock prevents all other sessions from reading OR writing. A READ lock allows others to read but not write.</p>
+    <div class="cards">
+      <div class="card">
+        <div class="card-head"><div class="dot dot-green"></div><span class="card-label label-example">Example</span></div>
+        <pre>
+<span class="cm">-- Lock for exclusive write access</span>
+<span class="kw">LOCK TABLE</span> <span class="tb">students</span> <span class="kw">WRITE</span>;
+
+<span class="cm">-- Do your bulk operations...</span>
+<span class="kw">INSERT INTO</span> <span class="tb">students</span> <span class="kw">VALUES</span> (<span class="nm">99</span>, <span class="str">'Riya'</span>, <span class="str">'A'</span>);
+
+<span class="cm">-- Always release locks when done!</span>
+<span class="kw">UNLOCK TABLES</span>;
+
+<span class="cm">-- Lock for shared reading</span>
+<span class="kw">LOCK TABLE</span> <span class="tb">students</span> <span class="kw">READ</span>;</pre>
+      </div>
+    </div>
+    <div class="explain">
+      <div class="explain-title">📖 Explanation</div>
+      <ul>
+        <li><strong>WRITE lock</strong> — only your session can read or write. Others are blocked until you <code>UNLOCK TABLES</code>.</li>
+        <li><strong>READ lock</strong> — multiple sessions can read simultaneously, but no one (including you) can write.</li>
+        <li>Always call <code>UNLOCK TABLES</code> to release — forgetting this blocks other users indefinitely.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 11. CONSTRAINTS -->
+  <section class="section" id="s11">
+    <div class="section-header">
+      <div class="section-num">11</div>
+      <h2>Constraints</h2>
+    </div>
+    <p class="desc">Constraints enforce rules on data at the database level. MySQL validates them on every INSERT/UPDATE, rejecting invalid data before it enters the table.</p>
+    <div class="cards">
+      <div class="card">
+        <div class="card-head"><div class="dot dot-green"></div><span class="card-label label-example">Example — All Constraint Types</span></div>
+        <pre>
+<span class="kw">CREATE TABLE</span> <span class="tb">employees</span> (
+    emp_id   <span class="fn">INT</span>          <span class="kw">PRIMARY KEY AUTO_INCREMENT</span>,
+    name     <span class="fn">VARCHAR</span>(<span class="nm">60</span>)  <span class="kw">NOT NULL</span>,
+    email    <span class="fn">VARCHAR</span>(<span class="nm">100</span>) <span class="kw">UNIQUE</span>,
+    age      <span class="fn">INT</span>          <span class="kw">CHECK</span> (age <span class="op">>=</span> <span class="nm">18</span>),
+    dept_id  <span class="fn">INT</span>,
+    <span class="kw">FOREIGN KEY</span> (dept_id) <span class="kw">REFERENCES</span> <span class="tb">departments</span>(dept_id)
+);
+
+<span class="cm">-- Composite Primary Key example</span>
+<span class="kw">CREATE TABLE</span> <span class="tb">enrollments</span> (
+    student_id <span class="fn">INT</span>,
+    course_id  <span class="fn">INT</span>,
+    <span class="kw">PRIMARY KEY</span> (student_id, course_id)  <span class="cm">-- composite</span>
+);
+
+<span class="cm">-- Set AUTO_INCREMENT start value</span>
+<span class="kw">ALTER TABLE</span> <span class="tb">employees</span> <span class="kw">AUTO_INCREMENT</span> <span class="op">=</span> <span class="nm">1000</span>;</pre>
+      </div>
+    </div>
+    <div class="explain">
+      <div class="explain-title">📖 Explanation</div>
+      <div class="table-wrap">
+        <table>
+          <tr><th>Constraint</th><th>What it does</th></tr>
+          <tr><td>PRIMARY KEY</td><td>Unique + NOT NULL identifier per row</td></tr>
+          <tr><td>AUTO_INCREMENT</td><td>Auto-generate next integer value</td></tr>
+          <tr><td>NOT NULL</td><td>Column must always have a value</td></tr>
+          <tr><td>UNIQUE</td><td>No two rows can share the same value</td></tr>
+          <tr><td>CHECK</td><td>Value must satisfy a condition</td></tr>
+          <tr><td>FOREIGN KEY</td><td>Value must exist in another table's column</td></tr>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12. DML -->
+  <section class="section" id="s12">
+    <div class="section-header">
+      <div class="section-num">12</div>
+      <h2>DML — UPDATE / REPLACE</h2>
+    </div>
+    <p class="desc">DML (Data Manipulation Language) changes existing data. <code>UPDATE</code> modifies rows in place; <code>REPLACE</code> deletes and re-inserts a row (effectively an upsert).</p>
+    <div class="cards">
+      <div class="card">
+        <div class="card-head"><div class="dot dot-green"></div><span class="card-label label-example">Example — UPDATE with CASE</span></div>
+        <pre>
+<span class="cm">-- Update multiple students in one query</span>
+<span class="kw">UPDATE</span> <span class="tb">students</span>
+<span class="kw">SET</span> grade <span class="op">=</span> <span class="kw">CASE</span> id
+    <span class="kw">WHEN</span> <span class="nm">1</span> <span class="kw">THEN</span> <span class="str">'A'</span>
+    <span class="kw">WHEN</span> <span class="nm">2</span> <span class="kw">THEN</span> <span class="str">'B'</span>
+    <span class="kw">WHEN</span> <span class="nm">3</span> <span class="kw">THEN</span> <span class="str">'C'</span>
+<span class="kw">END</span>
+<span class="kw">WHERE</span> id <span class="kw">IN</span> (<span class="nm">1</span>, <span class="nm">2</span>, <span class="nm">3</span>);</pre>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="dot dot-yellow"></div><span class="card-label label-output">REPLACE Example</span></div>
+        <pre>
+<span class="cm">-- REPLACE = DELETE existing row + INSERT new row</span>
+<span class="cm">-- (only if primary key matches)</span>
+<span class="kw">REPLACE INTO</span> <span class="tb">cities</span> (id, city_name, population)
+<span class="kw">VALUES</span> (<span class="nm">3</span>, <span class="str">'Ahmedabad'</span>, <span class="nm">8000000</span>);
+
+<span class="cm">-- Disable safe update mode if needed</span>
+<span class="kw">SET</span> SQL_SAFE_UPDATES <span class="op">=</span> <span class="nm">0</span>;</pre>
+      </div>
+    </div>
+    <div class="explain">
+      <div class="explain-title">📖 Explanation</div>
+      <p><strong>UPDATE + CASE</strong> lets you update different rows differently in a single pass — much faster than running multiple separate UPDATE statements. <strong>REPLACE INTO</strong> checks if a row with that primary key exists: if yes, it deletes and re-inserts; if no, it just inserts. Note: AUTO_INCREMENT counter advances on every REPLACE, even if the net result is one row.</p>
+    </div>
+  </section>
+
+  <!-- 13. DUAL TABLE -->
+  <section class="section" id="s13">
+    <div class="section-header">
+      <div class="section-num">13</div>
+      <h2>DUAL Table</h2>
+    </div>
+    <p class="desc">DUAL is a special one-row, one-column dummy table in MySQL. It is used when you want to execute a <code>SELECT</code> expression that doesn't involve any real table.</p>
+    <div class="cards">
+      <div class="card">
+        <div class="card-head"><div class="dot dot-green"></div><span class="card-label label-example">Example</span></div>
+        <pre>
+<span class="cm">-- Arithmetic</span>
+<span class="kw">SELECT</span> <span class="nm">6</span> <span class="op">+</span> <span class="nm">7</span>          <span class="kw">FROM</span> <span class="tb">dual</span>;   <span class="cm">-- 13</span>
+<span class="kw">SELECT</span> <span class="nm">100</span> <span class="op">*</span> <span class="nm">1.18</span>    <span class="kw">FROM</span> <span class="tb">dual</span>;   <span class="cm">-- 118 (GST calc)</span>
+
+<span class="cm">-- String / boolean</span>
+<span class="kw">SELECT</span> <span class="str">'Hello MySQL'</span>  <span class="kw">FROM</span> <span class="tb">dual</span>;
+<span class="kw">SELECT</span> <span class="fn">NOW</span>()          <span class="kw">FROM</span> <span class="tb">dual</span>;   <span class="cm">-- current datetime</span>
+<span class="kw">SELECT</span> <span class="fn">UPPER</span>(<span class="str">'sql'</span>)  <span class="kw">FROM</span> <span class="tb">dual</span>;   <span class="cm">-- SQL</span>
+
+<span class="cm">-- DUAL is optional in MySQL</span>
+<span class="kw">SELECT</span> <span class="nm">2</span> <span class="op">*</span> <span class="nm">3</span>;                       <span class="cm">-- works too</span></pre>
+      </div>
+    </div>
+    <div class="explain">
+      <div class="explain-title">📖 Explanation</div>
+      <p>In Oracle, <code>FROM DUAL</code> is mandatory for <code>SELECT</code> without a real table. MySQL accepts it for Oracle compatibility but it is optional — you can write <code>SELECT 6+7;</code> directly. Use DUAL to test functions, compute expressions, or generate constant rows without a real table.</p>
+    </div>
+  </section>
+
+  <!-- 14. NULL FUNCTIONS -->
+  <section class="section" id="s14">
+    <div class="section-header">
+      <div class="section-num">14</div>
+      <h2>NULL Functions</h2>
+    </div>
+    <p class="desc">NULL means "unknown / missing value." MySQL provides several functions to handle NULLs gracefully instead of returning NULL in calculations or displays.</p>
+    <div class="cards">
+      <div class="card">
+        <div class="card-head"><div class="dot dot-green"></div><span class="card-label label-example">Example</span></div>
+        <pre>
+<span class="cm">-- IFNULL: returns 2nd arg if 1st is NULL</span>
+<span class="kw">SELECT</span> <span class="fn">IFNULL</span>(<span class="kw">NULL</span>, <span class="str">'No data'</span>);     <span class="cm">-- 'No data'</span>
+<span class="kw">SELECT</span> <span class="fn">IFNULL</span>(<span class="nm">42</span>,   <span class="str">'No data'</span>);     <span class="cm">-- 42</span>
+
+<span class="cm">-- COALESCE: returns first non-NULL from list</span>
+<span class="kw">SELECT</span> <span class="fn">COALESCE</span>(<span class="kw">NULL</span>, <span class="kw">NULL</span>, <span class="str">'Hello'</span>); <span class="cm">-- 'Hello'</span>
+
+<span class="cm">-- NULLIF: returns NULL if both args are equal</span>
+<span class="kw">SELECT</span> <span class="fn">NULLIF</span>(<span class="nm">5</span>, <span class="nm">5</span>);                  <span class="cm">-- NULL</span>
+<span class="kw">SELECT</span> <span class="fn">NULLIF</span>(<span class="nm">5</span>, <span class="nm">0</span>);                  <span class="cm">-- 5</span>
+
+<span class="cm">-- Practical: avoid division by zero</span>
+<span class="kw">SELECT</span> salary <span class="op">/</span> <span class="fn">NULLIF</span>(hours, <span class="nm">0</span>)
+<span class="kw">FROM</span> <span class="tb">employees</span>;</pre>
+      </div>
+    </div>
+    <div class="explain">
+      <div class="explain-title">📖 Explanation</div>
+      <div class="table-wrap">
+        <table>
+          <tr><th>Function</th><th>Args</th><th>Returns</th></tr>
+          <tr><td>IFNULL(a, b)</td><td>2 only</td><td>b if a is NULL, else a</td></tr>
+          <tr><td>COALESCE(a,b,c…)</td><td>Many</td><td>First non-NULL value</td></tr>
+          <tr><td>NULLIF(a, b)</td><td>2</td><td>NULL if a=b, else a</td></tr>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 15. TYPE CASTING -->
+  <section class="section" id="s15">
+    <div class="section-header">
+      <div class="section-num">15</div>
+      <h2>Type Casting</h2>
+    </div>
+    <p class="desc">Type casting converts a value from one data type to another. MySQL provides <code>CAST()</code> and <code>CONVERT()</code> for explicit conversions.</p>
+    <div class="cards">
+      <div class="card">
+        <div class="card-head"><div class="dot dot-green"></div><span class="card-label label-example">Example</span></div>
+        <pre>
+<span class="cm">-- String → Integer</span>
+<span class="kw">SELECT</span> <span class="fn">CAST</span>(<span class="str">'123'</span> <span class="kw">AS</span> <span class="fn">SIGNED</span>);       <span class="cm">-- 123 (number)</span>
+<span class="kw">SELECT</span> <span class="fn">CAST</span>(<span class="str">'3.14'</span> <span class="kw">AS</span> <span class="fn">DECIMAL</span>(<span class="nm">5</span>,<span class="nm">2</span>)); <span class="cm">-- 3.14</span>
+
+<span class="cm">-- Number → String</span>
+<span class="kw">SELECT</span> <span class="fn">CAST</span>(<span class="nm">2025</span> <span class="kw">AS</span> <span class="fn">CHAR</span>);           <span class="cm">-- '2025'</span>
+
+<span class="cm">-- Date string → DATE</span>
+<span class="kw">SELECT</span> <span class="fn">CAST</span>(<span class="str">'2025-01-15'</span> <span class="kw">AS</span> <span class="fn">DATE</span>);  <span class="cm">-- 2025-01-15</span>
+
+<span class="cm">-- Practical: sort a VARCHAR column as numbers</span>
+<span class="kw">SELECT</span> zip_code
+<span class="kw">FROM</span>   <span class="tb">addresses</span>
+<span class="kw">ORDER BY</span> <span class="fn">CAST</span>(zip_code <span class="kw">AS</span> <span class="fn">UNSIGNED</span>);</pre>
+      </div>
+    </div>
+    <div class="explain">
+      <div class="explain-title">📖 Explanation</div>
+      <p>MySQL often does implicit (automatic) type conversion, but explicit <code>CAST()</code> is clearer and predictable. Common targets: <code>SIGNED</code> (integer), <code>UNSIGNED</code>, <code>DECIMAL(p,s)</code>, <code>CHAR</code>, <code>DATE</code>, <code>DATETIME</code>, <code>JSON</code>. Very useful when data stored as VARCHAR needs numeric sorting or arithmetic.</p>
+    </div>
+  </section>
+
+  <!-- 16. ORDER BY FIELD -->
+  <section class="section" id="s16">
+    <div class="section-header">
+      <div class="section-num">16</div>
+      <h2>ORDER BY with FIELD()</h2>
+    </div>
+    <p class="desc"><code>FIELD()</code> returns the position of a value in a list. When used in <code>ORDER BY</code>, it gives you full control over a custom sort order that ignores alphabetical or numeric sequences.</p>
+    <div class="cards">
+      <div class="card">
+        <div class="card-head"><div class="dot dot-green"></div><span class="card-label label-example">Example</span></div>
+        <pre>
+<span class="cm">-- Sort tasks by status in a meaningful order</span>
+<span class="kw">SELECT</span> task_name, status
+<span class="kw">FROM</span>   <span class="tb">tasks</span>
+<span class="kw">ORDER BY</span> <span class="fn">FIELD</span>(status,
+    <span class="str">'ongoing'</span>,       <span class="cm">-- 1st</span>
+    <span class="str">'yet to start'</span>,  <span class="cm">-- 2nd</span>
+    <span class="str">'completed'</span>      <span class="cm">-- 3rd</span>
+);</pre>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="dot dot-yellow"></div><span class="card-label label-output">Result Order</span></div>
+        <pre>
+<span class="cm">task_name          | status</span>
+<span class="cm">-------------------+-----------</span>
+<span class="str">Fix login bug</span>      | ongoing
+<span class="str">Write unit tests</span>   | ongoing
+<span class="str">Design homepage</span>    | yet to start
+<span class="str">Deploy to prod</span>     | completed</pre>
+      </div>
+    </div>
+    <div class="explain">
+      <div class="explain-title">📖 Explanation</div>
+      <p><code>FIELD(col, 'a','b','c')</code> returns 1 for 'a', 2 for 'b', 3 for 'c', and 0 for anything not in the list (0 sorts first unless you handle it). This is perfect for priority queues, workflow stages, weekday ordering (Mon→Fri), or any domain-specific sort that doesn't follow alphabet/number order.</p>
+    </div>
+  </section>
+
+  <!-- 17. AGGREGATE & DISTINCT -->
+  <section class="section" id="s17">
+    <div class="section-header">
+      <div class="section-num">17</div>
+      <h2>Aggregate Functions & DISTINCT</h2>
+    </div>
+    <p class="desc">Aggregate functions collapse many rows into a single summary value. <code>DISTINCT</code> eliminates duplicate rows from a result set or from within an aggregate.</p>
+    <div class="cards">
+      <div class="card">
+        <div class="card-head"><div class="dot dot-green"></div><span class="card-label label-example">Example</span></div>
+        <pre>
+<span class="cm">-- All major aggregates</span>
+<span class="kw">SELECT</span>
+    <span class="fn">COUNT</span>(<span class="op">*</span>)          <span class="kw">AS</span> total_students,
+    <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> grade) <span class="kw">AS</span> unique_grades,
+    <span class="fn">MAX</span>(age)           <span class="kw">AS</span> oldest,
+    <span class="fn">MIN</span>(age)           <span class="kw">AS</span> youngest,
+    <span class="fn">AVG</span>(age)           <span class="kw">AS</span> avg_age,
+    <span class="fn">SUM</span>(age)           <span class="kw">AS</span> sum_age
+<span class="kw">FROM</span> <span class="tb">students</span>;
+
+<span class="cm">-- DISTINCT alone removes duplicate rows</span>
+<span class="kw">SELECT DISTINCT</span> grade <span class="kw">FROM</span> <span class="tb">students</span>;
+
+<span class="cm">-- GROUP BY aggregates per group</span>
+<span class="kw">SELECT</span> grade, <span class="fn">COUNT</span>(<span class="op">*</span>) <span class="kw">AS</span> count
+<span class="kw">FROM</span> <span class="tb">students</span>
+<span class="kw">GROUP BY</span> grade;</pre>
+      </div>
+    </div>
+    <div class="explain">
+      <div class="explain-title">📖 Explanation</div>
+      <div class="table-wrap">
+        <table>
+          <tr><th>Function</th><th>What it computes</th></tr>
+          <tr><td>COUNT(*)</td><td>Total rows (including NULLs)</td></tr>
+          <tr><td>COUNT(col)</td><td>Rows where col is NOT NULL</td></tr>
+          <tr><td>COUNT(DISTINCT col)</td><td>Unique non-null values</td></tr>
+          <tr><td>SUM(col)</td><td>Total of all values</td></tr>
+          <tr><td>AVG(col)</td><td>Average (ignores NULLs)</td></tr>
+          <tr><td>MAX / MIN</td><td>Largest / smallest value</td></tr>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 18. SUBQUERIES -->
+  <section class="section" id="s18">
+    <div class="section-header">
+      <div class="section-num">18</div>
+      <h2>Subqueries</h2>
+    </div>
+    <p class="desc">A subquery is a <code>SELECT</code> nested inside another query. It can appear in the <code>FROM</code> clause (derived table), <code>WHERE</code> clause (filter), or <code>SELECT</code> clause (scalar value).</p>
+    <div class="cards">
+      <div class="card">
+        <div class="card-head"><div class="dot dot-green"></div><span class="card-label label-example">Subquery in WHERE</span></div>
+        <pre>
+<span class="cm">-- Find students with above-average age</span>
+<span class="kw">SELECT</span> name, age
+<span class="kw">FROM</span>   <span class="tb">students</span>
+<span class="kw">WHERE</span>  age <span class="op">></span> (
+    <span class="kw">SELECT</span> <span class="fn">AVG</span>(age) <span class="kw">FROM</span> <span class="tb">students</span>
+);</pre>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="dot dot-yellow"></div><span class="card-label label-output">Subquery in FROM</span></div>
+        <pre>
+<span class="cm">-- Use query result as a table (must alias)</span>
+<span class="kw">SELECT</span> g.grade, g.cnt
+<span class="kw">FROM</span> (
+    <span class="kw">SELECT</span> grade, <span class="fn">COUNT</span>(<span class="op">*</span>) <span class="kw">AS</span> cnt
+    <span class="kw">FROM</span>   <span class="tb">students</span>
+    <span class="kw">GROUP BY</span> grade
+) <span class="kw">AS</span> g
+<span class="kw">WHERE</span> g.cnt <span class="op">></span> <span class="nm">5</span>;</pre>
+      </div>
+    </div>
+    <div class="explain">
+      <div class="explain-title">📖 Explanation</div>
+      <ul>
+        <li><strong>Subquery in WHERE</strong> — the inner query runs first, producing a value (or list) that the outer query filters on.</li>
+        <li><strong>Subquery in FROM</strong> — called a <em>derived table</em>; must have an alias. Treated like a regular table.</li>
+        <li><strong>Subquery in SELECT</strong> — called a <em>scalar subquery</em>; must return exactly one row and one column.</li>
+        <li>For better performance on large datasets, consider replacing correlated subqueries with JOINs.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 19. INDEXES -->
+  <section class="section" id="s19">
+    <div class="section-header">
+      <div class="section-num">19</div>
+      <h2>Indexes</h2>
+    </div>
+    <p class="desc">An index is a data structure (typically a B-Tree) that MySQL builds alongside your table to speed up lookups. Without an index, MySQL scans every row (full table scan).</p>
+    <div class="cards">
+      <div class="card">
+        <div class="card-head"><div class="dot dot-green"></div><span class="card-label label-example">Example</span></div>
+        <pre>
+<span class="cm">-- Table with inline index</span>
+<span class="kw">CREATE TABLE</span> <span class="tb">products</span> (
+    id       <span class="fn">INT</span> <span class="kw">NOT NULL PRIMARY KEY</span>,
+    name     <span class="fn">CHAR</span>(<span class="nm">50</span>),
+    category <span class="fn">VARCHAR</span>(<span class="nm">30</span>),
+    <span class="kw">INDEX</span>(category)   <span class="cm">-- speeds up WHERE category = '...'</span>
+);
+
+<span class="cm">-- Add index to existing table</span>
+<span class="kw">CREATE INDEX</span> idx_name <span class="kw">ON</span> <span class="tb">products</span>(name);
+
+<span class="cm">-- Show all indexes on a table</span>
+<span class="kw">SHOW INDEXES FROM</span> <span class="tb">products</span>;
+
+<span class="cm">-- Analyse how MySQL uses indexes</span>
+<span class="kw">EXPLAIN</span> <span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> <span class="tb">products</span>
+<span class="kw">WHERE</span> category <span class="op">=</span> <span class="str">'Electronics'</span>;</pre>
+      </div>
+    </div>
+    <div class="explain">
+      <div class="explain-title">📖 Explanation</div>
+      <ul>
+        <li><strong>Primary Key</strong> — automatically creates a clustered index.</li>
+        <li><strong>INDEX / KEY</strong> — non-unique index, best for columns used in WHERE, JOIN, ORDER BY.</li>
+        <li><strong>UNIQUE INDEX</strong> — index that also enforces uniqueness.</li>
+        <li><strong>EXPLAIN</strong> shows whether MySQL uses an index (<code>key</code> column) or does a full scan (<code>type: ALL</code>).</li>
+        <li>Don't over-index — each index slows down INSERT/UPDATE because MySQL must maintain it.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 20. VIEWS -->
+  <section class="section" id="s20">
+    <div class="section-header">
+      <div class="section-num">20</div>
+      <h2>Views</h2>
+    </div>
+    <p class="desc">A View is a saved SELECT query stored under a name. It behaves like a virtual table — you can SELECT from it just like a real table, but no data is physically duplicated.</p>
+    <div class="cards">
+      <div class="card">
+        <div class="card-head"><div class="dot dot-green"></div><span class="card-label label-example">Example</span></div>
+        <pre>
+<span class="cm">-- Create a view</span>
+<span class="kw">CREATE VIEW</span> <span class="tb">top_students_view</span> <span class="kw">AS</span>
+<span class="kw">SELECT</span> id, name, grade
+<span class="kw">FROM</span>   <span class="tb">students</span>
+<span class="kw">WHERE</span>  grade <span class="op">=</span> <span class="str">'A'</span>;
+
+<span class="cm">-- Query it like a table</span>
+<span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> <span class="tb">top_students_view</span>;
+
+<span class="cm">-- Modify the view</span>
+<span class="kw">ALTER VIEW</span> <span class="tb">top_students_view</span> <span class="kw">AS</span>
+<span class="kw">SELECT</span> id, name, grade <span class="kw">FROM</span> <span class="tb">students</span>
+<span class="kw">WHERE</span>  grade <span class="kw">IN</span> (<span class="str">'A'</span>, <span class="str">'B'</span>);
+
+<span class="cm">-- Remove the view</span>
+<span class="kw">DROP VIEW</span> <span class="tb">top_students_view</span>;</pre>
+      </div>
+    </div>
+    <div class="explain">
+      <div class="explain-title">📖 Explanation</div>
+      <p>Views are excellent for: <strong>security</strong> (hide sensitive columns from users), <strong>simplicity</strong> (give a complex JOIN a friendly name), and <strong>consistency</strong> (business logic defined once, used everywhere). Simple views (no GROUP BY, no subquery, single table) are <em>updatable</em> — you can INSERT/UPDATE/DELETE through them. Complex views are read-only.</p>
+    </div>
+  </section>
+
+  <!-- 21. JOINS -->
+  <section class="section" id="s21">
+    <div class="section-header">
+      <div class="section-num">21</div>
+      <h2>JOINs</h2>
+    </div>
+    <p class="desc">JOINs combine rows from two or more tables based on a related column. They are the core of relational databases — letting you split data across tables and reassemble it on demand.</p>
+    <div class="cards">
+      <div class="card">
+        <div class="card-head"><div class="dot dot-green"></div><span class="card-label label-example">INNER JOIN</span></div>
+        <pre>
+<span class="cm">-- Returns rows where both tables match</span>
+<span class="kw">SELECT</span> e.fname, e.lname, d.dept_name
+<span class="kw">FROM</span>   <span class="tb">emp</span>  e
+<span class="kw">INNER JOIN</span> <span class="tb">dept</span> d
+    <span class="kw">ON</span> e.dept_id <span class="op">=</span> d.dept_id;</pre>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="dot dot-yellow"></div><span class="card-label label-output">LEFT / RIGHT JOIN</span></div>
+        <pre>
+<span class="cm">-- LEFT JOIN: all emp rows, matched dept or NULL</span>
+<span class="kw">SELECT</span> e.fname, d.dept_name
+<span class="kw">FROM</span>   <span class="tb">emp</span> e
+<span class="kw">LEFT JOIN</span> <span class="tb">dept</span> d
+    <span class="kw">ON</span> e.dept_id <span class="op">=</span> d.dept_id;
+
+<span class="cm">-- RIGHT JOIN: all dept rows, matched emp or NULL</span>
+<span class="kw">SELECT</span> e.fname, d.dept_name
+<span class="kw">FROM</span>   <span class="tb">emp</span> e
+<span class="kw">RIGHT JOIN</span> <span class="tb">dept</span> d
+    <span class="kw">ON</span> e.dept_id <span class="op">=</span> d.dept_id;</pre>
+      </div>
+    </div>
+    <div class="explain">
+      <div class="explain-title">📖 Explanation</div>
+      <div class="table-wrap">
+        <table>
+          <tr><th>JOIN Type</th><th>Returns</th></tr>
+          <tr><td>INNER JOIN</td><td>Only rows with a match in BOTH tables</td></tr>
+          <tr><td>LEFT JOIN</td><td>All rows from left + matching right (NULL if no match)</td></tr>
+          <tr><td>RIGHT JOIN</td><td>All rows from right + matching left (NULL if no match)</td></tr>
+          <tr><td>CROSS JOIN</td><td>Every row of left × every row of right (Cartesian product)</td></tr>
+          <tr><td>SELF JOIN</td><td>Table joined with itself (e.g., employee → manager)</td></tr>
+        </table>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  MySQL Reference Guide · Rise2026 Batch · All 21 topics covered with syntax, examples & explanations
+</footer>
+
+</body>
+</html>
