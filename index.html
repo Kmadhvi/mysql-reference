@@ -447,6 +447,11 @@
   <div class="nav-item" onclick="show('nullfuncs', this)"><span class="nav-icon">∅</span>NULL Functions<span class="nav-num">11</span></div>
   <div class="nav-item" onclick="show('aggregate', this)"><span class="nav-icon">∑</span>Aggregate & DISTINCT<span class="nav-num">12</span></div>
   <div class="nav-item" onclick="show('misc', this)"><span class="nav-icon">🧰</span>Misc & Extras<span class="nav-num">13</span></div>
+
+  <div class="nav-section-label">Programmability</div>
+  <div class="nav-item" onclick="show('procedures', this)"><span class="nav-icon">⚙️</span>Stored Procedures<span class="nav-num">14</span></div>
+  <div class="nav-item" onclick="show('functions', this)"><span class="nav-icon">𝑓</span>Stored Functions<span class="nav-num">15</span></div>
+  <div class="nav-item" onclick="show('triggers', this)"><span class="nav-icon">⚡</span>Triggers<span class="nav-num">16</span></div>
 </nav>
 
 <!-- MAIN -->
@@ -458,8 +463,8 @@
     <h1 class="hero-h1">MySQL <em>Mastery</em><br>Index</h1>
     <p class="hero-desc">A structured, example-driven reference covering every key MySQL concept — from DDL to JOINs, views to indexes. Built for Rise 2026 learners.</p>
     <div class="stat-row">
-      <div class="stat"><div class="stat-num">13</div><div class="stat-label">Topics</div></div>
-      <div class="stat"><div class="stat-num">50+</div><div class="stat-label">Code Examples</div></div>
+      <div class="stat"><div class="stat-num">16</div><div class="stat-label">Topics</div></div>
+      <div class="stat"><div class="stat-num">65+</div><div class="stat-label">Code Examples</div></div>
       <div class="stat"><div class="stat-num">20+</div><div class="stat-label">Sample Tables</div></div>
     </div>
   </div>
@@ -482,6 +487,9 @@
         <div class="card"><div class="card-label">VIEWS</div><div class="card-title">Virtual Tables</div><div class="card-body">Create, alter, and query views for simplified data access.</div></div>
         <div class="card"><div class="card-label">INDEXES</div><div class="card-title">Performance Tuning</div><div class="card-body">Speed up queries with the right index strategy.</div></div>
         <div class="card"><div class="card-label">FUNCTIONS</div><div class="card-title">NULL, Aggregate & More</div><div class="card-body">COALESCE, IFNULL, COUNT, MAX, MIN, CAST, FIELD().</div></div>
+        <div class="card"><div class="card-label">PROCEDURES</div><div class="card-title">Stored Procedures</div><div class="card-body">Reusable SQL blocks with IN, OUT, and INOUT parameters. Called with CALL.</div></div>
+        <div class="card"><div class="card-label">FUNCTIONS</div><div class="card-title">Stored Functions</div><div class="card-body">Custom functions that return a single value — usable inside SELECT queries.</div></div>
+        <div class="card"><div class="card-label">TRIGGERS</div><div class="card-title">Triggers</div><div class="card-body">Auto-execute SQL logic BEFORE or AFTER INSERT, UPDATE, or DELETE on a table.</div></div>
       </div>
       <div class="note"><b>Tip:</b> Each section has sample data, a results preview table, and annotated SQL so you know exactly what every clause does.</div>
     </div>
@@ -1392,6 +1400,388 @@
           </tbody>
         </table>
       </div>
+    </div>
+
+    <!-- 14 STORED PROCEDURES -->
+    <div id="sec-procedures" class="section">
+      <div class="sec-header">
+        <div class="sec-icon-wrap">⚙️</div>
+        <div>
+          <div class="sec-title">Stored Procedures <span class="badge badge-ddl">DDL</span></div>
+          <div class="sec-sub">Reusable SQL subroutines stored in the database. Called with CALL. Support IN, OUT, and INOUT parameters.</div>
+        </div>
+      </div>
+
+      <div class="card-grid">
+        <div class="card"><div class="card-label">IN</div><div class="card-title">Input Parameter</div><div class="card-body">Passes a value INTO the procedure. The procedure cannot modify it outside.</div></div>
+        <div class="card"><div class="card-label">OUT</div><div class="card-title">Output Parameter</div><div class="card-body">Procedure writes a result INTO this variable. Caller reads it after CALL.</div></div>
+        <div class="card"><div class="card-label">INOUT</div><div class="card-title">Input + Output</div><div class="card-body">Caller passes a value in AND reads the (possibly modified) value back out.</div></div>
+      </div>
+
+      <h3 style="margin-bottom:12px;font-size:16px;">A. No Parameters — Simple Query Procedure</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">SQL — Basic Stored Procedure</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><span class="cmt">-- Change delimiter so MySQL doesn't end at first semicolon</span>
+<span class="kw">DELIMITER</span> &&
+
+<span class="kw">CREATE PROCEDURE</span> <span class="fn">get_details</span>()
+<span class="kw">BEGIN</span>
+    <span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">employee</span> <span class="kw">WHERE</span> <span class="col">sal</span> &gt; <span class="num">1000</span>;
+    <span class="kw">SELECT</span> <span class="fn">COUNT</span>(<span class="col">mgr_id</span>) <span class="kw">AS</span> <span class="col">total_managers</span> <span class="kw">FROM</span> <span class="tbl">employee</span>;
+<span class="kw">END</span> &&
+
+<span class="kw">DELIMITER</span> ;
+
+<span class="cmt">-- Call the procedure</span>
+<span class="kw">CALL</span> <span class="fn">get_details</span>();</pre>
+      </div>
+
+      <div class="result-label">▶ Output (two result sets returned)</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>id</th><th>fname</th><th>sal</th><th>mgr_id</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>Aisha</td><td>55000</td><td>NULL</td></tr>
+            <tr><td>2</td><td>Rohan</td><td>48000</td><td>1</td></tr>
+            <tr><td>3</td><td>Priya</td><td>42000</td><td>1</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <hr class="divider">
+      <h3 style="margin-bottom:12px;font-size:16px;">B. IN Parameter — Update by ID</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">SQL — IN Parameter</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><span class="kw">DELIMITER</span> &&
+
+<span class="kw">CREATE PROCEDURE</span> <span class="fn">get_updates</span>(<span class="kw">IN</span> <span class="col">var</span> <span class="kw">INT</span>)
+<span class="kw">BEGIN</span>
+    <span class="cmt">-- Updates employee name where id = var (the passed-in value)</span>
+    <span class="kw">UPDATE</span> <span class="tbl">employee</span>
+    <span class="kw">SET</span> <span class="col">fname</span> = <span class="str">'Gaurav'</span>
+    <span class="kw">WHERE</span> <span class="col">id</span> = <span class="col">var</span>;
+<span class="kw">END</span> &&
+
+<span class="kw">DELIMITER</span> ;
+
+<span class="cmt">-- Call: update employee with id = 3</span>
+<span class="kw">CALL</span> <span class="fn">get_updates</span>(<span class="num">3</span>);</pre>
+      </div>
+
+      <hr class="divider">
+      <h3 style="margin-bottom:12px;font-size:16px;">C. OUT Parameter — Read a Value</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">SQL — OUT Parameter</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><span class="kw">DELIMITER</span> &&
+
+<span class="kw">CREATE PROCEDURE</span> <span class="fn">get_phone</span>(<span class="kw">OUT</span> <span class="col">m1</span> <span class="kw">INT</span>, <span class="kw">IN</span> <span class="col">var1</span> <span class="kw">INT</span>)
+<span class="kw">BEGIN</span>
+    <span class="cmt">-- Reads phno INTO the OUT variable m1</span>
+    <span class="kw">SELECT</span> <span class="col">phno</span> <span class="kw">INTO</span> <span class="col">m1</span>
+    <span class="kw">FROM</span> <span class="tbl">employee</span>
+    <span class="kw">WHERE</span> <span class="col">id</span> = <span class="col">var1</span>;
+<span class="kw">END</span> &&
+
+<span class="kw">DELIMITER</span> ;
+
+<span class="cmt">-- Declare session variables</span>
+<span class="kw">SET</span> @result = <span class="num">0</span>;
+
+<span class="cmt">-- Call: fetch phone of employee id=3 into @result</span>
+<span class="kw">CALL</span> <span class="fn">get_phone</span>(@result, <span class="num">3</span>);
+
+<span class="cmt">-- Read the output</span>
+<span class="kw">SELECT</span> @result;</pre>
+      </div>
+
+      <hr class="divider">
+      <h3 style="margin-bottom:12px;font-size:16px;">D. INOUT Parameter</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">SQL — INOUT Parameter</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><span class="kw">DELIMITER</span> &&
+
+<span class="kw">CREATE PROCEDURE</span> <span class="fn">get_by_id</span>(<span class="kw">INOUT</span> <span class="col">m1</span> <span class="kw">INT</span>)
+<span class="kw">BEGIN</span>
+    <span class="cmt">-- Uses m1 as both the search key AND the result container</span>
+    <span class="kw">SELECT</span> <span class="col">phno</span> <span class="kw">INTO</span> <span class="col">m1</span>
+    <span class="kw">FROM</span> <span class="tbl">employee</span>
+    <span class="kw">WHERE</span> <span class="col">id</span> = <span class="col">m1</span>;
+<span class="kw">END</span> &&
+
+<span class="kw">DELIMITER</span> ;
+
+<span class="cmt">-- Set initial value (used as the input id)</span>
+<span class="kw">SET</span> @val = <span class="num">3</span>;
+<span class="kw">CALL</span> <span class="fn">get_by_id</span>(@val);
+
+<span class="cmt">-- Now @val contains the phone number of employee 3</span>
+<span class="kw">SELECT</span> @val;</pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">SQL — Show & Drop Procedures</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><span class="cmt">-- List all procedures in a database</span>
+<span class="kw">SHOW PROCEDURE STATUS WHERE</span> <span class="col">db</span> = <span class="str">'rise2026'</span>;
+
+<span class="cmt">-- See the definition of a procedure</span>
+<span class="kw">SHOW CREATE PROCEDURE</span> <span class="fn">get_details</span>;
+
+<span class="cmt">-- Delete a procedure</span>
+<span class="kw">DROP PROCEDURE IF EXISTS</span> <span class="fn">get_details</span>;</pre>
+      </div>
+
+      <div class="result-label">▶ Parameter Type Comparison</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Type</th><th>Direction</th><th>Readable by Caller?</th><th>Use Case</th></tr></thead>
+          <tbody>
+            <tr><td>IN</td><td>Caller → Procedure</td><td>No (read-only inside)</td><td>Pass filter values, IDs</td></tr>
+            <tr><td>OUT</td><td>Procedure → Caller</td><td>Yes (after CALL)</td><td>Return computed results</td></tr>
+            <tr><td>INOUT</td><td>Both directions</td><td>Yes (before & after)</td><td>Transform a value in-place</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="tip note"><b>Tip:</b> Always reset the DELIMITER back to <code>;</code> after creating a procedure, or all subsequent SQL statements will break.</div>
+    </div>
+
+    <!-- 15 STORED FUNCTIONS -->
+    <div id="sec-functions" class="section">
+      <div class="sec-header">
+        <div class="sec-icon-wrap">𝑓</div>
+        <div>
+          <div class="sec-title">Stored Functions <span class="badge badge-query">Functions</span></div>
+          <div class="sec-sub">Custom functions that return a single value. Unlike procedures, they can be used directly inside SELECT, WHERE, and ORDER BY.</div>
+        </div>
+      </div>
+
+      <div class="card-grid">
+        <div class="card"><div class="card-label">vs Procedure</div><div class="card-title">Key Differences</div><div class="card-body">Functions MUST return a value. They only accept IN parameters. Cannot produce result sets. Used inline in SQL.</div></div>
+        <div class="card"><div class="card-label">DETERMINISTIC</div><div class="card-title">Consistent Output</div><div class="card-body">Tells MySQL the same input always gives the same output — allows query caching and optimization.</div></div>
+        <div class="card"><div class="card-label">DECLARE</div><div class="card-title">Local Variables</div><div class="card-body">Variables declared inside a function body are local to that execution only.</div></div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">SQL — Create a Stored Function</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><span class="kw">DELIMITER</span> $$
+
+<span class="kw">CREATE FUNCTION</span> <span class="fn">get_fname</span>(<span class="col">d_id</span> <span class="kw">INT</span>)
+<span class="kw">RETURNS</span> <span class="kw">VARCHAR</span>(<span class="num">20</span>)
+<span class="kw">DETERMINISTIC</span>
+<span class="kw">BEGIN</span>
+    <span class="cmt">-- Declare a local variable with a default value</span>
+    <span class="kw">DECLARE</span> <span class="col">firstname</span> <span class="kw">VARCHAR</span>(<span class="num">20</span>) <span class="kw">DEFAULT</span> <span class="str">''</span>;
+
+    <span class="cmt">-- Fetch the fname into the local variable</span>
+    <span class="kw">SELECT</span> <span class="col">fname</span> <span class="kw">INTO</span> <span class="col">firstname</span>
+    <span class="kw">FROM</span> <span class="tbl">employee</span>
+    <span class="kw">WHERE</span> <span class="col">id</span> = <span class="col">d_id</span>;
+
+    <span class="cmt">-- Return the result</span>
+    <span class="kw">RETURN</span> <span class="col">firstname</span>;
+<span class="kw">END</span> $$
+
+<span class="kw">DELIMITER</span> ;</pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">SQL — Using the Function in Queries</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><span class="cmt">-- Use function directly in SELECT — returns one value per row</span>
+<span class="kw">SELECT</span> <span class="fn">get_fname</span>(<span class="num">5</span>);                          <span class="cmt">-- → 'Priya'</span>
+
+<span class="cmt">-- Use in a query column</span>
+<span class="kw">SELECT</span> <span class="col">id</span>, <span class="fn">get_fname</span>(<span class="col">id</span>) <span class="kw">AS</span> <span class="col">full_name</span>
+<span class="kw">FROM</span> <span class="tbl">employee</span>;
+
+<span class="cmt">-- Use in WHERE clause</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">employee</span>
+<span class="kw">WHERE</span> <span class="fn">get_fname</span>(<span class="col">id</span>) = <span class="str">'Aisha'</span>;</pre>
+      </div>
+
+      <div class="result-label">▶ SELECT id, get_fname(id) FROM employee</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>id</th><th>full_name</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>Aisha</td></tr>
+            <tr><td>2</td><td>Rohan</td></tr>
+            <tr><td>3</td><td>Priya</td></tr>
+            <tr><td>5</td><td>Karan</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">SQL — Manage Functions</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><span class="cmt">-- Show all functions in a database</span>
+<span class="kw">SHOW FUNCTION STATUS WHERE</span> <span class="col">db</span> = <span class="str">'rise2026'</span>;
+
+<span class="cmt">-- View function definition</span>
+<span class="kw">SHOW CREATE FUNCTION</span> <span class="fn">get_fname</span>;
+
+<span class="cmt">-- Delete function</span>
+<span class="kw">DROP FUNCTION IF EXISTS</span> <span class="fn">get_fname</span>;</pre>
+      </div>
+
+      <div class="result-label">▶ Procedure vs Function Quick Reference</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Feature</th><th>Stored Procedure</th><th>Stored Function</th></tr></thead>
+          <tbody>
+            <tr><td>Called with</td><td>CALL proc_name()</td><td>SELECT func_name()</td></tr>
+            <tr><td>Returns</td><td>Nothing (or OUT params)</td><td>Always one value</td></tr>
+            <tr><td>Parameters</td><td>IN, OUT, INOUT</td><td>IN only</td></tr>
+            <tr><td>Result sets</td><td>Can return multiple</td><td>Not allowed</td></tr>
+            <tr><td>Used inside SQL</td><td>No</td><td>Yes (SELECT, WHERE, etc.)</td></tr>
+            <tr><td>Transactions</td><td>Yes (COMMIT/ROLLBACK)</td><td>Limited</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 16 TRIGGERS -->
+    <div id="sec-triggers" class="section">
+      <div class="sec-header">
+        <div class="sec-icon-wrap">⚡</div>
+        <div>
+          <div class="sec-title">Triggers <span class="badge badge-dml">DML</span></div>
+          <div class="sec-sub">Automatically executed SQL blocks that fire BEFORE or AFTER INSERT, UPDATE, or DELETE on a table.</div>
+        </div>
+      </div>
+
+      <div class="card-grid">
+        <div class="card"><div class="card-label">BEFORE</div><div class="card-title">BEFORE Trigger</div><div class="card-body">Fires before the row is changed. Use to validate or transform data before it's written.</div></div>
+        <div class="card"><div class="card-label">AFTER</div><div class="card-title">AFTER Trigger</div><div class="card-body">Fires after the row is changed. Use to sync data to another table or log changes.</div></div>
+        <div class="card"><div class="card-label">NEW / OLD</div><div class="card-title">Row References</div><div class="card-body"><code>NEW.col</code> = incoming value. <code>OLD.col</code> = previous value. NEW available on INSERT/UPDATE; OLD on UPDATE/DELETE.</div></div>
+      </div>
+
+      <div class="result-label">▶ Sample Table</div>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">SQL — Setup Tables</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><span class="kw">CREATE TABLE</span> <span class="tbl">employee</span> (
+    <span class="col">name</span>          <span class="kw">VARCHAR</span>(<span class="num">45</span>),
+    <span class="col">occupation</span>    <span class="kw">VARCHAR</span>(<span class="num">30</span>),
+    <span class="col">working_date</span>  <span class="kw">DATE</span>,
+    <span class="col">working_hours</span> <span class="kw">INT</span>
+);
+
+<span class="kw">INSERT INTO</span> <span class="tbl">employee</span> <span class="kw">VALUES</span>
+(<span class="str">'Amit Sharma'</span>,  <span class="str">'Software Engineer'</span>, <span class="str">'2026-04-01'</span>, <span class="num">8</span>),
+(<span class="str">'Neha Patel'</span>,   <span class="str">'HR Manager'</span>,        <span class="str">'2026-04-01'</span>, <span class="num">7</span>),
+(<span class="str">'Ravi Kumar'</span>,   <span class="str">'Data Analyst'</span>,      <span class="str">'2026-04-02'</span>, <span class="num">9</span>),
+(<span class="str">'Sneha Verma'</span>,  <span class="str">'Accountant'</span>,        <span class="str">'2026-04-02'</span>, <span class="num">6</span>),
+(<span class="str">'Karan Singh'</span>,  <span class="str">'Project Manager'</span>,   <span class="str">'2026-04-03'</span>, <span class="num">8</span>);</pre>
+      </div>
+
+      <h3 style="margin-bottom:12px;font-size:16px;margin-top:20px;">A. AFTER INSERT — Copy to Audit Table</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">SQL — AFTER INSERT Trigger</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><span class="cmt">-- Audit table to log all new inserts</span>
+<span class="kw">CREATE TABLE</span> <span class="tbl">employee_audit</span> (
+    <span class="col">name</span>        <span class="kw">VARCHAR</span>(<span class="num">45</span>),
+    <span class="col">inserted_at</span> <span class="kw">DATETIME</span>
+);
+
+<span class="kw">DELIMITER</span> //
+
+<span class="kw">CREATE TRIGGER</span> <span class="fn">after_emp_insert</span>
+<span class="kw">AFTER INSERT ON</span> <span class="tbl">employee</span>
+<span class="kw">FOR EACH ROW</span>
+<span class="kw">BEGIN</span>
+    <span class="cmt">-- NEW.name = the name just inserted into employee</span>
+    <span class="kw">INSERT INTO</span> <span class="tbl">employee_audit</span> (<span class="col">name</span>, <span class="col">inserted_at</span>)
+    <span class="kw">VALUES</span> (<span class="kw">NEW</span>.<span class="col">name</span>, <span class="fn">NOW</span>());
+<span class="kw">END</span> //
+
+<span class="kw">DELIMITER</span> ;</pre>
+      </div>
+
+      <div class="result-label">▶ After INSERT INTO employee — employee_audit auto-populated</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>name</th><th>inserted_at</th></tr></thead>
+          <tbody>
+            <tr><td>Rahul Jain</td><td>2026-04-05 10:23:44</td></tr>
+            <tr><td>Priya Nair</td><td>2026-04-05 10:23:44</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <hr class="divider">
+      <h3 style="margin-bottom:12px;font-size:16px;">B. BEFORE INSERT — Validate Negative Hours</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">SQL — BEFORE INSERT Validation Trigger</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><span class="kw">DELIMITER</span> //
+
+<span class="kw">CREATE TRIGGER</span> <span class="fn">before_emp_insert</span>
+<span class="kw">BEFORE INSERT ON</span> <span class="tbl">employee</span>
+<span class="kw">FOR EACH ROW</span>
+<span class="kw">BEGIN</span>
+    <span class="cmt">-- Block negative working hours before they reach the table</span>
+    <span class="kw">IF</span> <span class="kw">NEW</span>.<span class="col">working_hours</span> &lt; <span class="num">0</span> <span class="kw">THEN</span>
+        <span class="kw">SIGNAL SQLSTATE</span> <span class="str">'45000'</span>
+        <span class="kw">SET MESSAGE_TEXT</span> = <span class="str">'working_hours cannot be negative'</span>;
+    <span class="kw">END IF</span>;
+<span class="kw">END</span> //
+
+<span class="kw">DELIMITER</span> ;
+
+<span class="cmt">-- This INSERT will be BLOCKED by the trigger:</span>
+<span class="kw">INSERT INTO</span> <span class="tbl">employee</span> <span class="kw">VALUES</span> (<span class="str">'Rahul Jain'</span>, <span class="str">'DevOps'</span>, <span class="str">'2026-04-05'</span>, <span class="num">-10</span>);
+<span class="cmt">-- Error: working_hours cannot be negative</span></pre>
+      </div>
+
+      <hr class="divider">
+      <h3 style="margin-bottom:12px;font-size:16px;">C. BEFORE UPDATE — Prevent Excessive Quantity Change</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">SQL — BEFORE UPDATE Trigger</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><span class="kw">DELIMITER</span> $$
+
+<span class="kw">CREATE TRIGGER</span> <span class="fn">before_update_salesinfo</span>
+<span class="kw">BEFORE UPDATE ON</span> <span class="tbl">sales_info</span>
+<span class="kw">FOR EACH ROW</span>
+<span class="kw">BEGIN</span>
+    <span class="kw">DECLARE</span> <span class="col">error_msg</span> <span class="kw">VARCHAR</span>(<span class="num">100</span>);
+    <span class="kw">SET</span> <span class="col">error_msg</span> = <span class="str">'New quantity cannot exceed 2x the current quantity'</span>;
+
+    <span class="cmt">-- OLD.quantity = value before update, NEW.quantity = value being set</span>
+    <span class="kw">IF</span> <span class="kw">NEW</span>.<span class="col">quantity</span> &gt; <span class="kw">OLD</span>.<span class="col">quantity</span> * <span class="num">2</span> <span class="kw">THEN</span>
+        <span class="kw">SIGNAL SQLSTATE</span> <span class="str">'45000'</span>
+        <span class="kw">SET MESSAGE_TEXT</span> = <span class="col">error_msg</span>;
+    <span class="kw">END IF</span>;
+<span class="kw">END</span> $$
+
+<span class="kw">DELIMITER</span> ;</pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">SQL — Manage Triggers</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><span class="cmt">-- List all triggers in a database</span>
+<span class="kw">SHOW TRIGGERS FROM</span> <span class="tbl">rise2026</span>;
+
+<span class="cmt">-- View trigger definition</span>
+<span class="kw">SHOW CREATE TRIGGER</span> <span class="fn">after_emp_insert</span>;
+
+<span class="cmt">-- Delete a trigger</span>
+<span class="kw">DROP TRIGGER IF EXISTS</span> <span class="fn">after_emp_insert</span>;</pre>
+      </div>
+
+      <div class="result-label">▶ Trigger Events & Timing Reference</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Timing</th><th>Event</th><th>NEW available</th><th>OLD available</th><th>Common Use</th></tr></thead>
+          <tbody>
+            <tr><td>BEFORE</td><td>INSERT</td><td>✅</td><td>❌</td><td>Validate / transform new data</td></tr>
+            <tr><td>AFTER</td><td>INSERT</td><td>✅</td><td>❌</td><td>Sync to audit/log table</td></tr>
+            <tr><td>BEFORE</td><td>UPDATE</td><td>✅</td><td>✅</td><td>Validate change limits</td></tr>
+            <tr><td>AFTER</td><td>UPDATE</td><td>✅</td><td>✅</td><td>Track what changed</td></tr>
+            <tr><td>BEFORE</td><td>DELETE</td><td>❌</td><td>✅</td><td>Archive row before deletion</td></tr>
+            <tr><td>AFTER</td><td>DELETE</td><td>❌</td><td>✅</td><td>Clean up related records</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="warn note"><b>Warning:</b> Triggers fire silently — they don't show in query results. Always test with a SELECT after to confirm the trigger executed as expected.</div>
     </div>
 
   </div><!-- /content -->
